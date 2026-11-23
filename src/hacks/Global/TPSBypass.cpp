@@ -94,8 +94,9 @@ namespace eclipse::hacks::Global {
                 using namespace assembler::arm64;
                 // 2.2074: 0x87dA40 (google) / 0x87be28 (amazon)
                 // 2.2081: 0x89d9f4
+                // 2.2091: 0x9ed6e0
                 auto func = dlsym(RTLD_DEFAULT, "_ZN15GJBaseGameLayer6updateEf");
-                addr = sinaps::find<"AB 19 60 1E 0A 10 62 1E 6A 09 6A 1E">(static_cast<const uint8_t*>(func), 0x500);
+                addr = sinaps::find<"? 19 60 1E ? 10 62 1E ? ? ? 1E">(static_cast<const uint8_t*>(func), 0x500);
                 if (addr != sinaps::not_found) {
                     addr += reinterpret_cast<intptr_t>(func) - reinterpret_cast<intptr_t>(base); // we need offset from the base
                     bytes = Builder(addr)
@@ -110,6 +111,7 @@ namespace eclipse::hacks::Global {
                 using namespace assembler::armv7;
                 // 2.2074: 0x4841bc (google) / 0x483f0c (amazon)
                 // 2.2081: 0x49725c
+                // 2.2091: 0x5bd8c2
                 auto func = dlsym(RTLD_DEFAULT, "_ZN15GJBaseGameLayer6updateEf");
                 addr = sinaps::find<"EE ? ? ? EE ? ? ^ F7 EE ? 7B 17 EE 90 0A">(static_cast<const uint8_t*>(func), 0x500);
                 if (addr != sinaps::not_found) {
@@ -141,6 +143,7 @@ namespace eclipse::hacks::Global {
                 using namespace assembler::x86_64;
                 // 2.2074: 0x14233e
                 // 2.2081: 0x1516c4
+                // 2.2091: 0x12f5e4
                 addr = sinaps::find<"0F 28 ? F3 0F 5D 83 ? ? ? ? F3 0F ? ? F2 0F 10">(base, baseSize);
                 if (addr != sinaps::not_found) {
                     bytes = Builder(addr)
