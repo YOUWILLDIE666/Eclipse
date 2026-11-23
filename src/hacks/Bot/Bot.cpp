@@ -499,7 +499,8 @@ namespace eclipse::hacks::Bot {
 
             while ((input = s_bot.poll(progress)) != std::nullopt) {
                 #ifdef GEODE_IS_MOBILE
-                m_allowedButtons.clear();
+                // 2.2091: this is no longer needed
+                // m_allowedButtons.clear();
                 #endif
                 this->simulateClick((PlayerButton) input->button, input->down, input->player2);
             }
