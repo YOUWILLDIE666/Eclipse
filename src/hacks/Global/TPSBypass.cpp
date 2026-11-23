@@ -29,9 +29,9 @@ namespace eclipse::hacks::Global {
 
     static TicksType g_expectedTicks = 0;
     #ifdef GEODE_IS_IOS
-    // iOS launcher has a secret space to store data, and it's located at 0x8b8000
+    // iOS launcher has a secret space to store data, and it's located at 0xa4c000
     // 8 bytes are reserved for geode itself, so we can just skip 8 bytes
-    constexpr uintptr_t g_jitlessSpace = 0x8c4008; // omg boob :o
+    constexpr uintptr_t g_jitlessSpace = 0xa4c008;
     static TicksType* g_expectedTicksPtr = &g_expectedTicks;
 
     TicksType& expectedTicks() { return *g_expectedTicksPtr; }
@@ -56,8 +56,8 @@ namespace eclipse::hacks::Global {
             if (geode::Loader::get()->isPatchless()) {
                 using namespace assembler::arm64;
                 g_expectedTicksPtr = std::bit_cast<TicksType*>(geode::base::get() + g_jitlessSpace);
-                static_assert(GEODE_COMP_GD_VERSION == 22081, "TPS Bypass: JIT-less patch is only supported for GD 2.2081");
-                #define PATCH_ADDR 0x1fe724
+                static_assert(GEODE_COMP_GD_VERSION == 22091, "TPS Bypass: JIT-less patch is only supported for GD 2.2091");
+                #define PATCH_ADDR 0x29a854
                 GEODE_MOD_STATIC_PATCH(PATCH_ADDR, Builder()
                     .adrp(Register::x9, g_jitlessSpace - ((PATCH_ADDR >> 12) << 12))
                     .ldr(FloatRegister::s0, Register::x9, 0x8)
@@ -126,6 +126,7 @@ namespace eclipse::hacks::Global {
                 using namespace assembler::arm64;
                 // 2.2074: 0x200c30 (iOS) / 0x119454 (macOS)
                 // 2.2081: 0x1fe724 (iOS) / 0x122d44 (macOS)
+                // 2.2091: 0x29a854 (iOS) / 0x106998 (macOS)
                 addr = sinaps::find<"01 10 2E 1E 00 20 21 1E 20 AC 20 1E">(base, baseSize);
                 if (addr != sinaps::not_found) {
                     bytes = Builder(addr)
