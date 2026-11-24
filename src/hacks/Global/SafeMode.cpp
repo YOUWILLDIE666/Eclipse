@@ -270,7 +270,7 @@ namespace eclipse::hacks::Global {
             }
 
             auto menu = m_mainLayer->getChildByID("button-menu");
-            if (!menu) menu = m_mainLayer->getChildByType<cocos2d::CCMenu>(0);
+            if (!menu) menu = m_mainLayer->getChildByType<cocos2d::CCMenu>(1);
             if (menu) menu->addChild(btn);
         }
     };
