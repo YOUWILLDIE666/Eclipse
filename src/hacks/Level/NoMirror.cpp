@@ -10,9 +10,10 @@ namespace eclipse::hacks::Level {
     class $hack(NoMirror) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.level");
-            tab->addToggle("level.nomirror")->setDescription()->handleKeybinds();
+            tab->addToggle("level.nomirror")->markCheat()->setDescription()->handleKeybinds();
         }
 
+        [[nodiscard]] bool isCheating() const override { return config::get<"level.nomirror", bool>(); }
         [[nodiscard]] const char* getId() const override { return "No Mirror"; }
     };
 
