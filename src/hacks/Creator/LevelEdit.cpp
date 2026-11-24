@@ -23,7 +23,7 @@ namespace eclipse::hacks::Creator {
     REGISTER_HACK(LevelEdit)
 
     class $modify(LevelEditPLHook, PauseLayer) {
-        ALL_DELEGATES_AND_SAFE_PRIO("creator.leveledit")
+        ALL_DELEGATES_AND_FIRST_PRIO("creator.leveledit")
 
         void customSetup() override {
             auto level = utils::get<PlayLayer>()->m_level;
