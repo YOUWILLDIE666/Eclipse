@@ -2,7 +2,7 @@
 #include <cocos2d.h>
 #include <functional.hpp>
 
-#if defined(GEODE_IS_MOBILE) || defined(ECLIPSE_DEBUG_BUILD)
+#if defined(GEODE_IS_MOBILE) // || defined(ECLIPSE_DEBUG_BUILD)
 #define ECLIPSE_USE_FLOATING_BUTTON
 #endif
 
