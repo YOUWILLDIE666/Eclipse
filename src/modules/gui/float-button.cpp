@@ -27,6 +27,20 @@ namespace eclipse::gui {
         this->addChild(m_sprite);
     }
 
+    void FloatingButton::beginUnload() {
+        m_reloading = this;
+    }
+
+    void FloatingButton::finishReload() {
+        if (!this->getParent()) {
+            geode::OverlayManager::get()->addChild(this);
+            this->reloadSprite();
+            this->scheduleUpdate();
+        }
+
+        m_reloading = nullptr;
+    }
+
     FloatingButton* FloatingButton::create() {
         auto ret = new FloatingButton();
         if (ret->init()) {
@@ -85,8 +99,6 @@ namespace eclipse::gui {
 
         m_sprite = createSprite();
         this->addChild(m_sprite);
-
-        geode::OverlayManager::get()->addChild(this);
 
         // im mostly sure this will override the next priorities, so i guess this should not be a force prio
         // utils::get<cocos2d::CCTouchDispatcher>()->registerForcePrio(this, 2);

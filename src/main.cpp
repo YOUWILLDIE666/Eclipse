@@ -1,6 +1,5 @@
 #include <Geode/loader/Setting.hpp>
 #include <Geode/modify/CCScheduler.hpp>
-#include <Geode/modify/GameManager.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 
 #include <imgui-cocos.hpp>
@@ -38,16 +37,21 @@ static void toggleMenu(keybinds::KeyEvent evt = {}) {
     gui::ThemeManager::get()->saveTheme();
 }
 
-class $modify(ClearCacheGMHook, GameManager) {
-    void reloadAllStep5() {
-        GameManager::reloadAllStep5();
+$execute {
+    geode::GameEvent(geode::GameEventType::TexturesUnloaded).listen([] {
         utils::purgeAllSingletons();
         gui::blur::cleanup();
-        #ifdef ECLIPSE_USE_FLOATING_BUTTON
-        gui::FloatingButton::get()->reloadSprite();
-        #endif
-    }
-};
+    #ifdef ECLIPSE_USE_FLOATING_BUTTON
+        gui::FloatingButton::get()->beginUnload();
+    #endif
+    }, -1).leak();
+}
+
+#ifdef ECLIPSE_USE_FLOATING_BUTTON
+$on_game(TexturesLoaded) {
+    gui::FloatingButton::get()->finishReload();
+}
+#endif
 
 class $modify(EclipseButtonMLHook, MenuLayer) {
     bool init() override {

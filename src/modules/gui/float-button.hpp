@@ -2,7 +2,7 @@
 #include <cocos2d.h>
 #include <functional.hpp>
 
-#if defined(GEODE_IS_MOBILE) // || defined(ECLIPSE_DEBUG_BUILD)
+#if defined(GEODE_IS_MOBILE) || defined(ECLIPSE_DEBUG_BUILD)
 #define ECLIPSE_USE_FLOATING_BUTTON
 #endif
 
@@ -37,6 +37,8 @@ namespace eclipse::gui {
         bool m_haveMoved = false; // used to determine whether we should trigger callback after release
         bool m_haveReleased = false;
 
+        geode::Ref<CCNode> m_reloading;
+
     public:
         static FloatingButton* get();
         void setCallback(Function<void()>&& callback);
@@ -44,6 +46,9 @@ namespace eclipse::gui {
         void setScale(float scale) override;
 
         void reloadSprite();
+
+        void beginUnload();
+        void finishReload();
 
     protected:
         static FloatingButton* create();
