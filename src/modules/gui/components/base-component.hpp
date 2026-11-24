@@ -88,11 +88,15 @@ namespace eclipse::gui {
         /// @brief Set the component's flags
         Component* setFlags(ComponentFlags flags);
 
+        [[nodiscard]] bool isCheat() const { return m_isCheat; }
+        [[nodiscard]] bool isLocked() const;
+
     protected:
         static size_t m_uniqueID;
         size_t m_uid;
         ComponentType m_type = ComponentType::Unknown;
         bool m_noSave = false;
+        bool m_isCheat = false;
         ComponentFlags m_flags = ComponentFlags::None;
         std::string m_description;
     };

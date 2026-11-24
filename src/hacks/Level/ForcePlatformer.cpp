@@ -10,7 +10,7 @@ namespace eclipse::hacks::Level {
     class $hack(ForcePlatformer) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.level");
-            tab->addToggle("level.forceplatformer")->handleKeybinds()->setDescription();
+            tab->addToggle("level.forceplatformer")->markCheat()->handleKeybinds()->setDescription();
         }
 
         [[nodiscard]] bool isCheating() const override { return config::get<"level.forceplatformer", bool>(); }

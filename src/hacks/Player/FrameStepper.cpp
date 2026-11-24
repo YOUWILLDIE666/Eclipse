@@ -34,6 +34,7 @@ namespace eclipse::hacks::Player {
             auto tab = gui::MenuTab::find("tab.player");
 
             tab->addToggle("player.framestepper")
+               ->markCheat()
                ->setDescription()
                ->handleKeybinds()
                ->addOptions([](auto options) {

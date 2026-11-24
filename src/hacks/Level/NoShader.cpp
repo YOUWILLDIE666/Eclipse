@@ -9,7 +9,7 @@ namespace eclipse::hacks::Level {
     class $hack(NoShader) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.level");
-            tab->addToggle("level.noshader")->handleKeybinds()->setDescription();
+            tab->addToggle("level.noshader")->markCheat()->handleKeybinds()->setDescription();
         }
 
         [[nodiscard]] bool isCheating() const override { return config::get<"level.noshader", bool>(); }

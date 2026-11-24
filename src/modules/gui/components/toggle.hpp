@@ -38,6 +38,8 @@ namespace eclipse::gui {
 
         void triggerCallback(bool value);
 
+        ToggleComponent* markCheat();
+
     private:
         std::string m_id;
         std::string m_title;

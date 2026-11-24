@@ -11,7 +11,7 @@ namespace eclipse::hacks::Level {
     class $hack(ShowTriggers) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.level");
-            tab->addToggle("level.showtriggers")->handleKeybinds()->setDescription();
+            tab->addToggle("level.showtriggers")->markCheat()->handleKeybinds()->setDescription();
         }
 
         [[nodiscard]] bool isCheating() const override { return config::get<"level.showtriggers", bool>(); }

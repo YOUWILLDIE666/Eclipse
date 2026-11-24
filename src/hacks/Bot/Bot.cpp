@@ -299,7 +299,7 @@ namespace eclipse::hacks::Bot {
 
             tab->addRadioButton("bot.disabled", "bot.state", 0)->callback(updateBotState)->handleKeybinds();
             tab->addRadioButton("bot.record", "bot.state", 1)->callback(updateBotState)->handleKeybinds();
-            tab->addRadioButton("bot.playback", "bot.state", 2)->callback(updateBotState)->handleKeybinds();
+            tab->addRadioButton("bot.playback", "bot.state", 2)->markCheat(0)->callback(updateBotState)->handleKeybinds();
 
             tab->addFilesystemCombo("bot.replays", "bot.selectedreplay", Mod::get()->getSaveDir() / "replays");
 #ifdef GEODE_IS_WINDOWS

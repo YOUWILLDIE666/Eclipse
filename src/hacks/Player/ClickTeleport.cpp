@@ -54,7 +54,7 @@ namespace eclipse::hacks::Player {
             config::setIfEmpty<keybinds::KeybindProps>("player.clicktp.key", keybinds::Keys::MouseRight);
 
             auto tab = gui::MenuTab::find("tab.player");
-            tab->addToggle("player.clicktp")->setDescription()->handleKeybinds()
+            tab->addToggle("player.clicktp")->markCheat()->setDescription()->handleKeybinds()
                 ->addOptions([](auto options) {
                     options->addKeybind("player.clicktp.key", "player.clicktp.key")
                            ->setInternal()

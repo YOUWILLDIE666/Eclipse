@@ -1,4 +1,5 @@
 #include <asp/fs/fs.hpp>
+#include <modules/api/cheatlock.hpp>
 
 #include "button.hpp"
 #include "color.hpp"
@@ -51,6 +52,7 @@ namespace eclipse::gui {
     }
 
     void ToggleComponent::setValue(bool value) {
+        if (value && this->isLocked()) return;
         store_value(m_id, value, m_noSave);
     }
 
@@ -98,6 +100,10 @@ namespace eclipse::gui {
         return this;
     }
     Component* Component::setFlags(ComponentFlags flags) { m_flags = flags; return this; }
+
+    bool Component::isLocked() const {
+        return m_isCheat && api::cheatlock::isLocked();
+    }
 
     #pragma endregion BaseComponent
 
@@ -332,6 +338,7 @@ namespace eclipse::gui {
             m_id, m_title, [this](keybinds::KeyEvent evt) {
                 if (!evt.down) return;
                 bool value = !config::get<bool>(fmt::format("{}.toggle", this->getId()), false);
+                if (value && this->isLocked()) return;
                 auto id = fmt::format("{}.toggle", this->getId());
                 m_noSave
                     ? config::setTemp(id, value)
@@ -372,6 +379,12 @@ namespace eclipse::gui {
 
     void FloatToggleComponent::triggerCallback() {
         if (m_toggleCallback) m_toggleCallback();
+    }
+
+    FloatToggleComponent* FloatToggleComponent::markCheat() {
+        m_isCheat = true;
+        api::cheatlock::enforce(this);
+        return this;
     }
 
     #pragma endregion FloatToggleComponent
@@ -550,6 +563,7 @@ namespace eclipse::gui {
     }
 
     void IntToggleComponent::setState(bool value) const {
+        if (value && this->isLocked()) return;
         store_value(fmt::format("{}.toggle", this->getId()), value, m_noSave);
     }
 
@@ -714,6 +728,7 @@ namespace eclipse::gui {
     }
 
     void RadioButtonComponent::setValue(int value) const {
+        if (value == m_value && this->isLocked()) return;
         store_value(m_id, value, m_noSave);
     }
 
@@ -738,6 +753,7 @@ namespace eclipse::gui {
     bool RadioButtonComponent::hasKeybind() const { return m_hasKeybind; }
 
     void RadioButtonComponent::triggerCallback(int value) {
+        if (value == m_value && this->isLocked()) return;
         if (m_callback) m_callback(value);
     }
 
@@ -745,6 +761,15 @@ namespace eclipse::gui {
         m_description = std::move(description);
         return this;
     }
+
+    RadioButtonComponent* RadioButtonComponent::markCheat(int fallbackValue) {
+        m_isCheat = true;
+        m_cheatFallback = fallbackValue;
+        api::cheatlock::enforce(this);
+        return this;
+    }
+
+    int RadioButtonComponent::getCheatFallback() const { return m_cheatFallback; }
 
     #pragma endregion RadioButtonComponent
 
@@ -832,7 +857,14 @@ namespace eclipse::gui {
     bool ToggleComponent::hasKeybind() const { return m_hasKeybind; }
 
     void ToggleComponent::triggerCallback(bool value) {
+        if (value && this->isLocked()) return;
         if (m_callback) m_callback(value);
+    }
+
+    ToggleComponent* ToggleComponent::markCheat() {
+        m_isCheat = true;
+        api::cheatlock::enforce(this);
+        return this;
     }
 
     #pragma endregion ToggleComponent

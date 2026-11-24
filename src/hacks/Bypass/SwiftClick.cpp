@@ -13,7 +13,7 @@ namespace eclipse::hacks::Bypass {
     class $hack(SwiftClick) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.bypass");
-            tab->addToggle("bypass.swiftclick")->handleKeybinds()->setDescription();
+            tab->addToggle("bypass.swiftclick")->markCheat()->handleKeybinds()->setDescription();
         }
 
         [[nodiscard]] const char* getId() const override { return "Swift Click"; }

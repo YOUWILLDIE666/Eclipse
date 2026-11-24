@@ -33,6 +33,7 @@ namespace eclipse::hacks::Player {
             auto tab = gui::MenuTab::find("tab.level");
 
             tab->addToggle("level.allpassable")
+               ->markCheat()
                ->setDescription()
                ->handleKeybinds()
                ->callback([] (bool toggled) {

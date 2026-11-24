@@ -21,9 +21,16 @@ namespace eclipse::gui::cocos {
             this->setID(fmt::format("toggle-{}"_spr, m_component->getId()));
             this->setContentSize({ width, 28.f });
 
+            auto locked = m_component->isLocked();
+            auto onSprite = createButton("checkmark.png"_spr);
+            auto offSprite = createButton(nullptr);
+            if (locked) {
+                applyLockedLook(onSprite);
+                applyLockedLook(offSprite);
+            }
+
             m_toggler = createToggler(
-                createButton("checkmark.png"_spr),
-                createButton(nullptr),
+                onSprite, offSprite,
                 [this](auto) {
                     auto value = !this->m_component->getValue();
                     m_component->setValue(value);
@@ -32,6 +39,7 @@ namespace eclipse::gui::cocos {
             );
             m_toggler->setAnchorPoint({ 0.5, 0.5f });
             m_toggler->toggle(m_component->getValue());
+            m_toggler->setEnabled(!locked);
             this->addChildAtPosition(m_toggler, geode::Anchor::Left, { 15.f, 0.f });
 
             auto labelSize = width - 35.f;
@@ -65,7 +73,7 @@ namespace eclipse::gui::cocos {
             m_label = TranslatedLabel::create(m_component->getTitle());
             m_label->setAnchorPoint({0, 0.5f});
             m_label->limitLabelWidth(labelSize, 1.f, 0.25f);
-            m_label->setColor(tm->getCheckboxForegroundColor().toCCColor3B());
+            m_label->setColor((locked ? tm->getDisabledColor() : tm->getCheckboxForegroundColor()).toCCColor3B());
             this->addChildAtPosition(m_label, geode::Anchor::Left, { 30.f, 0.f });
 
             return true;

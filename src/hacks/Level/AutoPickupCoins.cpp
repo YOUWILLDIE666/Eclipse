@@ -9,7 +9,7 @@ namespace eclipse::hacks::Level {
     class $hack(AutoPickupCoins) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.level");
-            tab->addToggle("level.autopickupcoins")->handleKeybinds()->setDescription();
+            tab->addToggle("level.autopickupcoins")->markCheat()->handleKeybinds()->setDescription();
         }
 
         [[nodiscard]] bool isCheating() const override { return config::get<"level.autopickupcoins", bool>(); }

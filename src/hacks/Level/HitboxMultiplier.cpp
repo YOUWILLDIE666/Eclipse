@@ -74,7 +74,7 @@ namespace eclipse::hacks::Level {
             config::setIfEmpty("level.hitbox_multiplier.solid", 1.f);
             config::setIfEmpty("level.hitbox_multiplier.hazard", 1.f);
 
-            tab->addToggle("level.hitbox_multiplier")->handleKeybinds()->setDescription()
+            tab->addToggle("level.hitbox_multiplier")->markCheat()->handleKeybinds()->setDescription()
                ->callback([](bool) { forceHitboxRecalculation(); })
                ->addOptions([](auto options) {
                    options->addInputFloat("level.hitbox_multiplier.player", 0.f, 10.f, "%.2fx");

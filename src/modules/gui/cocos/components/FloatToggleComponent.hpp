@@ -20,8 +20,16 @@ namespace eclipse::gui::cocos {
             this->setID(fmt::format("toggle-{}"_spr, m_component->getId()));
             this->setContentSize({ width, 28.f });
 
+            auto locked = m_component->isLocked();
+            auto onSprite = createButton("checkmark.png"_spr);
+            auto offSprite = createButton(nullptr);
+            if (locked) {
+                applyLockedLook(onSprite);
+                applyLockedLook(offSprite);
+            }
+
             m_toggler = createToggler(
-                createButton("checkmark.png"_spr), createButton(nullptr),
+                onSprite, offSprite,
                 [this](auto) {
                     auto value = !this->m_component->getState();
                     m_component->setState(value);
@@ -30,6 +38,7 @@ namespace eclipse::gui::cocos {
             );
             m_toggler->setAnchorPoint({ 0.5, 0.5f });
             m_toggler->toggle(m_component->getState());
+            m_toggler->setEnabled(!locked);
             this->addChildAtPosition(m_toggler, geode::Anchor::Left, { 15.f, 0.f });
 
             auto labelSize = (width * 0.6f) - 35.f;
@@ -50,7 +59,7 @@ namespace eclipse::gui::cocos {
             m_label = TranslatedLabel::create(m_component->getTitle());
             m_label->setAnchorPoint({0, 0.5f});
             m_label->limitLabelWidth(labelSize, 1.f, 0.25f);
-            m_label->setColor(tm->getCheckboxForegroundColor().toCCColor3B());
+            m_label->setColor((locked ? tm->getDisabledColor() : tm->getCheckboxForegroundColor()).toCCColor3B());
             this->addChildAtPosition(m_label, geode::Anchor::Left, { 30.f, 0.f });
 
             m_textInput = geode::TextInput::create({120.f, 30.f}, m_component->getTitle().c_str(), "font_default.fnt"_spr);
@@ -71,6 +80,7 @@ namespace eclipse::gui::cocos {
                     m_textInput->setString(fmt::to_string(m_component->getValue()));
             });
             m_textInput->setString(fmt::to_string(m_component->getValue()));
+            m_textInput->setEnabled(!locked);
             m_textInput->setScale(0.85f);
             this->addChildAtPosition(m_textInput, geode::Anchor::Right, { -70.f, 0.f });
 

@@ -437,7 +437,7 @@ namespace eclipse::hacks::Level {
     class $hack(ShowHitboxes) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.level");
-            auto toggle = tab->addToggle("level.showhitboxes")->handleKeybinds()->setDescription();
+            auto toggle = tab->addToggle("level.showhitboxes")->markCheat()->handleKeybinds()->setDescription();
 
             config::setIfEmpty("level.showhitboxes.editor", true);
             config::setIfEmpty("level.showhitboxes.bordersize", 0.25f);

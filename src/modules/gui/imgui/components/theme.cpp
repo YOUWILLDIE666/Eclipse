@@ -2,6 +2,7 @@
 
 #include <imgui-cocos.hpp>
 #include <misc/cpp/imgui_stdlib.h>
+#include <modules/api/cheatlock.hpp>
 #include <modules/config/config.hpp>
 #include <modules/gui/gui.hpp>
 #include <modules/gui/theming/manager.hpp>
@@ -62,6 +63,9 @@ namespace eclipse::gui::imgui {
 #define CASE(x) case ComponentType::x: \
     this->visit##x(static_cast<x##Component*>(component)); break
 
+        bool locked = component->isLocked();
+        if (locked) ImGui::BeginDisabled();
+
         ImGui::PushID(component->getId().c_str());
         switch (component->getType()) {
             default: break;
@@ -76,16 +80,26 @@ namespace eclipse::gui::imgui {
         }
         ImGui::PopID();
 
+        if (locked) ImGui::EndDisabled();
+
 #undef CASE
     }
 
-    void Theme::handleTooltip(std::string const& text) {
-        if (text.empty()) return;
+    void Theme::handleTooltip(std::string const& text, bool isLocked = false) {
+        if (text.empty() && !isLocked) return;
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
             ImVec2 pos = ImGui::GetMousePos();
 
+            std::string tmp;
+            geode::ZStringView view = text;
+            if (isLocked) {
+                // ReSharper disable once CppJoinDeclarationAndAssignment
+                tmp = api::cheatlock::getMessage();
+                view = tmp;
+            }
+
             auto tm = ThemeManager::get();
-            auto size = ImGui::CalcTextSize(text.c_str());
+            auto size = ImGui::CalcTextSize(view.c_str());
             size.x /= tm->getGlobalScale();
             auto screenSize = ImGui::GetIO().DisplaySize;
 
@@ -100,7 +114,7 @@ namespace eclipse::gui::imgui {
 
             ImGui::SetNextWindowPos(pos);
             ImGui::PushStyleColor(ImGuiCol_Text, static_cast<ImVec4>(tm->getForegroundColor()));
-            ImGui::SetTooltip("%s", i18n::get(text).data());
+            ImGui::SetTooltip("%s", i18n::get(view).c_str());
             ImGui::PopStyleColor();
         }
     }
@@ -226,13 +240,13 @@ namespace eclipse::gui::imgui {
                 for (auto& comp : options->getComponents())
                     this->visit(comp.get());
             }, [toggle] {
-                handleTooltip(toggle->getDescription());
+                handleTooltip(toggle->getDescription(), toggle->isLocked());
                 if (toggle->hasKeybind())
                     handleKeybindMenu(toggle->getId());
             });
         } else {
             toggled = this->checkbox(title, value, toggle->getFlags() & ComponentFlags::SearchedFor, [toggle] {
-                handleTooltip(toggle->getDescription());
+                handleTooltip(toggle->getDescription(), toggle->isLocked());
                 if (toggle->hasKeybind())
                     handleKeybindMenu(toggle->getId());
             });
@@ -260,7 +274,7 @@ namespace eclipse::gui::imgui {
         if (radio->getFlags() & ComponentFlags::SearchedFor)
             ImGui::PopStyleColor();
 
-        handleTooltip(radio->getDescription());
+        handleTooltip(radio->getDescription(), radio->isLocked());
         if (radio->hasKeybind())
             handleKeybindMenu(fmt::format("{}-{}", radio->getId(), radio->getChoice()));
     }
@@ -450,7 +464,7 @@ namespace eclipse::gui::imgui {
         ImGui::SameLine(0, 1);
 
         if (this->checkbox(title, state, floatToggle->getFlags() & ComponentFlags::SearchedFor, [floatToggle] {
-            handleTooltip(floatToggle->getDescription());
+            handleTooltip(floatToggle->getDescription(), floatToggle->isLocked());
             if (floatToggle->hasKeybind())
                 handleKeybindMenu(floatToggle->getId());
         })) {

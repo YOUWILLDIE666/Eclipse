@@ -10,7 +10,7 @@ namespace eclipse::hacks::Player {
     class $hack(JumpHack) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.player");
-            tab->addToggle("player.jumphack")->setDescription()->handleKeybinds();
+            tab->addToggle("player.jumphack")->markCheat()->setDescription()->handleKeybinds();
         }
 
         [[nodiscard]] bool isCheating() const override { return config::get<"player.jumphack", bool>(); }

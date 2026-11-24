@@ -25,6 +25,13 @@ namespace eclipse::gui::cocos {
             return box;
         }
 
+        bool isChoiceLocked(int choice) const {
+            for (auto* radioButton : m_radioButtons) {
+                if (radioButton->getChoice() == choice && radioButton->isLocked()) return true;
+            }
+            return false;
+        }
+
         void addRadioButton(RadioButtonComponent* radioButton, float width) {
             auto const tm = ThemeManager::get();
             constexpr float height = 28.f;
@@ -41,7 +48,7 @@ namespace eclipse::gui::cocos {
 
                     // Update all toggles
                     for (auto const& [t, c] : m_toggles) {
-                        t->setEnabled(c != choice);
+                        t->setEnabled(c != choice && !this->isChoiceLocked(c));
                         t->toggle(c == choice);
                     }
                 }
@@ -50,12 +57,17 @@ namespace eclipse::gui::cocos {
             toggle->toggle(radioButton->getValue() == choice);
             node->addChildAtPosition(toggle, geode::Anchor::Left, { 15.f, 0.f });
 
+            auto locked = radioButton->isLocked();
+            if (locked) {
+                toggle->setEnabled(false);
+            }
+
             m_toggles.emplace_back(toggle, choice);
 
             auto label = TranslatedLabel::create(radioButton->getTitle());
             label->setAnchorPoint({ 0, 0.5f });
             label->limitLabelWidth(width - 40.f, 1.f, 0.25f);
-            label->setColor(tm->getCheckboxForegroundColor().toCCColor3B());
+            label->setColor((locked ? tm->getDisabledColor() : tm->getCheckboxForegroundColor()).toCCColor3B());
             node->addChildAtPosition(label, geode::Anchor::Left, { 30.f, 0.f });
 
             node->setID(fmt::format("option-{}"_spr, choice));

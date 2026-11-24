@@ -1,5 +1,5 @@
 #pragma once
-#include <functional>
+#include "functional.hpp"
 #include "base-component.hpp"
 
 namespace eclipse::gui {
@@ -41,6 +41,8 @@ namespace eclipse::gui {
 
         void triggerCallback(float value);
         void triggerCallback();
+
+        FloatToggleComponent* markCheat();
 
     private:
         std::string m_id;

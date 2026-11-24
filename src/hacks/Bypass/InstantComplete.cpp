@@ -9,7 +9,7 @@ namespace eclipse::hacks::Bypass {
     class $hack(InstantComplete) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.bypass");
-            tab->addToggle("bypass.instantcomplete")->handleKeybinds()->setDescription();
+            tab->addToggle("bypass.instantcomplete")->markCheat()->handleKeybinds()->setDescription();
         }
 
         [[nodiscard]] bool isCheating() const override { return config::get<"bypass.instantcomplete", bool>(); }

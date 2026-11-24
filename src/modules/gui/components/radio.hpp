@@ -32,10 +32,14 @@ namespace eclipse::gui {
 
         RadioButtonComponent* setDescription(std::string description) override;
 
+        RadioButtonComponent* markCheat(int fallbackValue = 0);
+        [[nodiscard]] int getCheatFallback() const;
+
     private:
         std::string m_id;
         std::string m_title;
         int m_value;
+        int m_cheatFallback = 0;
         Function<void(int)> m_callback;
         bool m_hasKeybind = false;
     };

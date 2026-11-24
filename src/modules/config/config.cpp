@@ -6,6 +6,7 @@
 #include <Geode/loader/Mod.hpp>
 
 #include <fmt/format.h>
+#include <modules/api/cheatlock.hpp>
 
 #include <modules/gui/color.hpp>
 #include <modules/keybinds/manager.hpp>
@@ -110,7 +111,15 @@ namespace eclipse::config {
     /// @brief Save config file to path
     /// @param path Path to save the config file
     void saveFile(asp::fs::PathView path) {
-        auto data = getStorage().dump();
+        std::string data;
+        if (api::cheatlock::isLocked()) {
+            auto storage = getStorage();
+            api::cheatlock::restoreSavedValues(storage);
+            data = storage.dump();
+        } else {
+            data = getStorage().dump();
+        }
+
         auto res = geode::utils::file::writeStringSafe(path, data);
         if (res.isErr()) {
             geode::log::error("Failed to save config file: {}", res.unwrapErr());

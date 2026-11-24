@@ -15,6 +15,7 @@ namespace eclipse::hacks::Player {
             config::setIfEmpty<int>("player.autoclick.intervalrelease", 1);
 
             tab->addToggle("player.autoclick")
+               ->markCheat()
                ->handleKeybinds()
                ->setDescription()
                ->addOptions([](auto options) {

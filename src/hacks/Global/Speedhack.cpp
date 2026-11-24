@@ -16,6 +16,7 @@ namespace eclipse::hacks::Global {
             config::setIfEmpty("global.speedhack", 1.f);
 
             tab->addFloatToggle("global.speedhack", 0.0001f, 1000.f, "%.4f")
+               ->markCheat()
                ->setDescription()
                ->handleKeybinds();
         }

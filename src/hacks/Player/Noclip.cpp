@@ -25,6 +25,7 @@ namespace eclipse::hacks::Player {
             config::setIfEmpty("player.noclip.deathlimit", 2);
 
             tab->addToggle("player.noclip")
+               ->markCheat()
                ->setDescription()
                ->handleKeybinds()
                ->addOptions([](auto options) {

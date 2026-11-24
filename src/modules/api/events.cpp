@@ -13,6 +13,7 @@
 #include <ranges>
 #include <modules/bot/bot.hpp>
 
+#include "cheatlock.hpp"
 #include "mods.hpp"
 
 namespace eclipse::hacks {
@@ -178,6 +179,11 @@ $execute {
             if (max) inputFloat->setMax(max.value());
             if (format) inputFloat->setFormat(std::move(format).value());
         };
+
+        // cheat locks
+        vtable.LockCheats = &cheatlock::lock;
+        vtable.UnlockCheats = &cheatlock::unlock;
+        vtable.AreCheatsLocked = &cheatlock::isLocked;
 
         return ListenerResult::Stop;
     }).leak();

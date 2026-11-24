@@ -61,6 +61,7 @@ namespace eclipse::hacks::Level {
 
             auto tab = gui::MenuTab::find("tab.level");
             tab->addToggle("level.layoutmode")
+                ->markCheat()
                 ->handleKeybinds()
                 ->setDescription()
                 ->addOptions([](auto options) {

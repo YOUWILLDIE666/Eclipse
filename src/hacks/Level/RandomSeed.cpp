@@ -14,6 +14,7 @@ namespace eclipse::hacks::Level {
             config::setIfEmpty("level.randomseed.seed", 1);
 
             tab->addToggle("level.randomseed")
+               ->markCheat()
                ->handleKeybinds()
                ->setDescription()
                ->addOptions([](auto options) {

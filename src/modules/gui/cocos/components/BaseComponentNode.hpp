@@ -34,6 +34,11 @@ namespace eclipse::gui::cocos {
             );
         }
 
+        static void applyLockedLook(cocos2d::CCSprite* sprite) {
+            sprite->setCascadeOpacityEnabled(true);
+            sprite->setOpacity(90);
+        }
+
         static cocos2d::CCSprite* createButton(char const* innerFrameName, float scale = 0.4f) {
             auto const tm = ThemeManager::get();
             auto box = cocos2d::CCSprite::createWithSpriteFrameName("rectangle.png"_spr);

@@ -197,6 +197,7 @@ namespace eclipse::hacks::Global {
 
             auto tab = gui::MenuTab::find("tab.global");
             tab->addFloatToggle("global.tpsbypass", MIN_TPS, MAX_TPS, "%.2f TPS")
+               ->markCheat()
                ->setDescription()
                ->handleKeybinds()
                ->toggleCallback([]() {

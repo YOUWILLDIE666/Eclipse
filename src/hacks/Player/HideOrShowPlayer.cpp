@@ -39,7 +39,7 @@ namespace eclipse::hacks::Player {
     class $hack(NoHideTrigger) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.player");
-            tab->addToggle("player.nohidetrigger")->setDescription()->handleKeybinds()
+            tab->addToggle("player.nohidetrigger")->markCheat()->setDescription()->handleKeybinds()
             ->callback([](bool v) {
                 config::set("player.hideplayer", false);
                 auto* gjbgl = utils::get<GJBaseGameLayer>();

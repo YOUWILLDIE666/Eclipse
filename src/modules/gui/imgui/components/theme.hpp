@@ -51,7 +51,7 @@ namespace eclipse::gui::imgui {
         void visit(Component* component) const;
 
         /// @brief Renders the tooltip with correct sizing and theme color
-        static void handleTooltip(std::string const& text);
+        static void handleTooltip(std::string const& text, bool isLocked);
 
         /// @brief Renders the context menu with "Add keybind" option
         /// @param id Keybind id

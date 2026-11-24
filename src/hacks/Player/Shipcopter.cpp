@@ -9,7 +9,7 @@ namespace eclipse::hacks::Player {
     class $hack(Shipcopter) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.player");
-            tab->addToggle("player.shipcopter")->handleKeybinds()->setDescription();
+            tab->addToggle("player.shipcopter")->markCheat()->handleKeybinds()->setDescription();
         }
 
         [[nodiscard]] bool isCheating() const override { return config::get<"player.shipcopter", bool>(); }

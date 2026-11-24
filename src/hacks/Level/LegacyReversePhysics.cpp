@@ -29,7 +29,7 @@ namespace eclipse::hacks::Level {
         void init() override {
             auto tab = gui::MenuTab::find("tab.level");
 
-            tab->addToggle("level.legacyreversephysics")->handleKeybinds()->setDescription()
+            tab->addToggle("level.legacyreversephysics")->markCheat()->handleKeybinds()->setDescription()
                ->callback([](bool newState) {
                    if (auto pl = utils::get<PlayLayer>()) {
                        static_cast<LegacyPhysicsPlayLayer*>(pl)->toggleFixGravityBugState(newState);

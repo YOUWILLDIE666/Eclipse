@@ -74,6 +74,11 @@ namespace eclipse::__internal__ {
         void(*SetComponentDescription)(size_t, std::string) = nullptr;
         void(*SetLabelText)(size_t, std::string) = nullptr;
         void(*SetInputFloatParams)(size_t, std::optional<float>, std::optional<float>, std::optional<std::string>) = nullptr;
+
+        // cheat locks
+        void(*LockCheats)(geode::Mod*) = nullptr;
+        void(*UnlockCheats)(geode::Mod*) = nullptr;
+        bool(*AreCheatsLocked)() = nullptr;
     };
 
     struct FetchVTableEvent : geode::Event<FetchVTableEvent, bool(VTable&, size_t)> {

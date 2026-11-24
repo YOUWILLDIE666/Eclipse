@@ -228,7 +228,7 @@ namespace eclipse::hacks::Player {
     class $hack(ShowTrajectory) {
         void init() override {
             auto tab = gui::MenuTab::find("tab.player");
-            auto toggle = tab->addToggle("player.showtrajectory")->setDescription()->handleKeybinds();
+            auto toggle = tab->addToggle("player.showtrajectory")->markCheat()->setDescription()->handleKeybinds();
 
             config::setIfEmpty("player.showtrajectory.iterations", 300);
 
