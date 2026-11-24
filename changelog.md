@@ -1,5 +1,31 @@
 # Eclipse Menu
 
+## v1.10.0
+This update adds **<cg>Geometry Dash v2.2091</c>** support
+
+**Additions**:
+* Added <cg>Show Total Attempts</c>
+* Added <cg>No Do Not Flip</c> (by @MarioMastr)
+* Replay name is defaulted to the level name
+* Label editor on <cl>Cocos UI</c> is now multiline
+* <cl>ImGui</c> menu now renders shadows to indicate which menus are scrollable
+* <cl>ImGui</c> mode performance improvements
+* Added <cy>Cheat Locking API</c> for other mods to disable cheat usage
+* <cy>Player velocity</c> labels now use blocks/second units (by @FireDasher)
+* <cr>Removed</c> <co>Swift Click</c> since it's no longer needed
+
+**Fixes**:
+* <cg>Fixed</c> a crash with <co>Custom Object Bypass</c>
+* <cg>Fixed</c> countless filesystem related issues
+* <cg>Fixed</c> <co>0% Practice Complete</c> only working for the first attempt
+* <cg>Fixed</c> a rare crash with hitbox trail when you edit the length
+* <cg>Fixed</c> <co>Physics Bypass</c> sometimes getting stuck after using the <co>Bot</c>
+* <cg>Fixed</c> a lot of touch priority issues
+* <cg>Fixed</c> some crashes with <co>Checkpoint</c> based practice fix
+* <cg>Fixed</c> <co>Uncomplete Level</c> not cleaning some metadata (by @cvolton)
+* <cg>Fixed</c> <co>No Mirror</c> not being considered a cheat
+* <cg>Fixed</c> <co>Cheat Indicator</c> not appearing on endscreen without Node IDs mod
+
 ## v1.9.4
 **Fixes**:
 * <cg>Fixed</c> an incompatibility with <cl>Deltarune Textboxes</c> that caused crashes on level launch
