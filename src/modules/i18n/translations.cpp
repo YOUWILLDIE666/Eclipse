@@ -219,7 +219,7 @@ namespace eclipse::i18n {
         using namespace geode::utils;
         geode::async::runtime().spawn([](std::string code) -> arc::Future<> {
             auto res = co_await web::WebRequest()
-                .get(fmt::format("https://raw.githubusercontent.com/EclipseMenu/translations/refs/heads/main/translations/{}.lang.json", code));
+                .get(fmt::format("https://translate.eclipse.menu/{}.lang.json", code));
 
             if (!res.ok()) {
                 co_return;
@@ -291,7 +291,7 @@ namespace eclipse::i18n {
         using namespace geode::utils;
         geode::async::runtime().spawn([]() -> arc::Future<> {
             auto res = co_await web::WebRequest()
-                .get("https://raw.githubusercontent.com/EclipseMenu/translations/refs/heads/metadata/metadata.json");
+                .get("https://translate.eclipse.menu/metadata.json");
 
             if (!res.ok()) {
                 co_return;

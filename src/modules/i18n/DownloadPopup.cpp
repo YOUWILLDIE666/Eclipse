@@ -92,7 +92,7 @@ namespace eclipse::i18n {
         auto path = geode::Mod::get()->getConfigDir() / "bmfonts" / GEODE_MOD_ID / filename;
 
         auto url = fmt::format(
-            "https://raw.githubusercontent.com/EclipseMenu/EclipseMenu/refs/heads/main/resources/BitmapFonts/{}",
+            "https://translate.eclipse.menu/fonts/{}",
             filename
         );
 
