@@ -4,11 +4,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if ("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS)
     set(IOS TRUE)
-    set(CMAKE_OSX_ARCHITECTURES "arm64")
+    # set(CMAKE_OSX_ARCHITECTURES "arm64")
     set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0")
     add_definitions(-DGLES_SILENCE_DEPRECATION)
 else()
-    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64")
+    # set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64")
 endif()
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
@@ -25,7 +25,7 @@ if (DEFINED ENV{GITHUB_ACTIONS})
   target_compile_definitions(${PROJECT_NAME} PRIVATE GITHUB_ACTIONS)
   message(STATUS "GitHub Actions build detected")
   set(ECLIPSE_DISABLE_INCREMENTAL_LINK ON)
-  set(ECLIPSE_ENABLE_UNITY_BUILD ON)
+  # set(ECLIPSE_ENABLE_UNITY_BUILD ON) # disabled since sccache is more efficient now
 endif()
 
 if (ECLIPSE_ENABLE_UNITY_BUILD)

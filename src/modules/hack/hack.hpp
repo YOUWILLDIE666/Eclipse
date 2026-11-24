@@ -100,6 +100,13 @@ static void onModify(auto& self) {\
     HOOKS_TOGGLE_ALL(id);\
 }
 
+// Creates an onModify method with all hooks added to delegate listener and added to FIRST_PRIORITY
+#define ALL_DELEGATES_AND_FIRST_PRIO(id)\
+static void onModify(auto& self) {\
+    FIRST_HOOKS_ALL();\
+    HOOKS_TOGGLE_ALL(id);\
+}
+
 #ifdef GEODE_IS_WINDOWS
     #define ECLIPSE_DLL __declspec(dllexport)
 #else

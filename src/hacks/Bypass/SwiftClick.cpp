@@ -1,4 +1,5 @@
-#ifdef GEODE_IS_MOBILE
+// 2.2091: this is no longer needed
+#if 0 // def GEODE_IS_MOBILE
 
 #include <modules/config/config.hpp>
 #include <modules/bot/bot.hpp>

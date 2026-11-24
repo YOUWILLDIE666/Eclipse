@@ -29,9 +29,9 @@ namespace eclipse::hacks::Global {
 
     static TicksType g_expectedTicks = 0;
     #ifdef GEODE_IS_IOS
-    // iOS launcher has a secret space to store data, and it's located at 0x8b8000
+    // iOS launcher has a secret space to store data, and it's located at 0xa4c000
     // 8 bytes are reserved for geode itself, so we can just skip 8 bytes
-    constexpr uintptr_t g_jitlessSpace = 0x8c4008; // omg boob :o
+    constexpr uintptr_t g_jitlessSpace = 0xa4c008;
     static TicksType* g_expectedTicksPtr = &g_expectedTicks;
 
     TicksType& expectedTicks() { return *g_expectedTicksPtr; }
@@ -56,8 +56,8 @@ namespace eclipse::hacks::Global {
             if (geode::Loader::get()->isPatchless()) {
                 using namespace assembler::arm64;
                 g_expectedTicksPtr = std::bit_cast<TicksType*>(geode::base::get() + g_jitlessSpace);
-                static_assert(GEODE_COMP_GD_VERSION == 22081, "TPS Bypass: JIT-less patch is only supported for GD 2.2081");
-                #define PATCH_ADDR 0x1fe724
+                static_assert(GEODE_COMP_GD_VERSION == 22091, "TPS Bypass: JIT-less patch is only supported for GD 2.2091");
+                #define PATCH_ADDR 0x29a854
                 GEODE_MOD_STATIC_PATCH(PATCH_ADDR, Builder()
                     .adrp(Register::x9, g_jitlessSpace - ((PATCH_ADDR >> 12) << 12))
                     .ldr(FloatRegister::s0, Register::x9, 0x8)
@@ -94,8 +94,9 @@ namespace eclipse::hacks::Global {
                 using namespace assembler::arm64;
                 // 2.2074: 0x87dA40 (google) / 0x87be28 (amazon)
                 // 2.2081: 0x89d9f4
+                // 2.2091: 0x9ed6e0
                 auto func = dlsym(RTLD_DEFAULT, "_ZN15GJBaseGameLayer6updateEf");
-                addr = sinaps::find<"AB 19 60 1E 0A 10 62 1E 6A 09 6A 1E">(static_cast<const uint8_t*>(func), 0x500);
+                addr = sinaps::find<"? 19 60 1E ? 10 62 1E ? ? ? 1E">(static_cast<const uint8_t*>(func), 0x500);
                 if (addr != sinaps::not_found) {
                     addr += reinterpret_cast<intptr_t>(func) - reinterpret_cast<intptr_t>(base); // we need offset from the base
                     bytes = Builder(addr)
@@ -110,6 +111,7 @@ namespace eclipse::hacks::Global {
                 using namespace assembler::armv7;
                 // 2.2074: 0x4841bc (google) / 0x483f0c (amazon)
                 // 2.2081: 0x49725c
+                // 2.2091: 0x5bd8c2
                 auto func = dlsym(RTLD_DEFAULT, "_ZN15GJBaseGameLayer6updateEf");
                 addr = sinaps::find<"EE ? ? ? EE ? ? ^ F7 EE ? 7B 17 EE 90 0A">(static_cast<const uint8_t*>(func), 0x500);
                 if (addr != sinaps::not_found) {
@@ -126,6 +128,7 @@ namespace eclipse::hacks::Global {
                 using namespace assembler::arm64;
                 // 2.2074: 0x200c30 (iOS) / 0x119454 (macOS)
                 // 2.2081: 0x1fe724 (iOS) / 0x122d44 (macOS)
+                // 2.2091: 0x29a854 (iOS) / 0x106998 (macOS)
                 addr = sinaps::find<"01 10 2E 1E 00 20 21 1E 20 AC 20 1E">(base, baseSize);
                 if (addr != sinaps::not_found) {
                     bytes = Builder(addr)
@@ -140,6 +143,7 @@ namespace eclipse::hacks::Global {
                 using namespace assembler::x86_64;
                 // 2.2074: 0x14233e
                 // 2.2081: 0x1516c4
+                // 2.2091: 0x12f5e4
                 addr = sinaps::find<"0F 28 ? F3 0F 5D 83 ? ? ? ? F3 0F ? ? F2 0F 10">(base, baseSize);
                 if (addr != sinaps::not_found) {
                     bytes = Builder(addr)
