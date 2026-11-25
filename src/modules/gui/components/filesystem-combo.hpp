@@ -16,7 +16,7 @@ namespace eclipse::gui {
         FilesystemComboComponent* callback(Function<void(int)>&& func);
 
         /// @brief Get the combo value.
-        [[nodiscard]] asp::fs::PathView getValue() const;
+        [[nodiscard]] asp::fs::Path getValue() const;
 
         /// @brief Get the combo items.
         [[nodiscard]] std::vector<asp::fs::Path> const& getItems() const;

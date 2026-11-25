@@ -319,11 +319,12 @@ namespace eclipse::gui::imgui {
         auto& items = combo->getItems();
         auto value = combo->getValue();
         auto title = i18n::get(combo->getTitle());
+        auto preview = value.empty() ? std::string("None") : std::string(value.stem().value_or(""));
 
         ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x * (title.empty() ? .9f : .5f));
         if (ImGui::BeginCombo(
             fmt::format("##{}", title).c_str(),
-            value.empty() ? "None" : value.stem().value().data()
+            preview.c_str()
         )) {
             ImGui::InputText("##search", combo->getSearchBuffer());
             for (int n = 0; n < items.size(); n++) {

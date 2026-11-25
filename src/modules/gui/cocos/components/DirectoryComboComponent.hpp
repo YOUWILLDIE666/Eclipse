@@ -86,7 +86,8 @@ namespace eclipse::gui::cocos {
             arrowBtn2->setTag(-1);
             this->addChildAtPosition(arrowBtn2, geode::Anchor::Right, { -115.f, 0.f });
 
-            auto filename = m_component->getValue().filename().value_or("unknown");
+            auto value = m_component->getValue();
+            auto filename = value.filename().value_or("unknown");
             m_valueLabel = TranslatedLabel::createRaw(filename.string());
             m_valueLabel->setColor(tm->getForegroundColor().toCCColor3B());
             this->addChildAtPosition(m_valueLabel, geode::Anchor::Right, { -70.f, 0.f });
@@ -97,9 +98,8 @@ namespace eclipse::gui::cocos {
                 return true;
             }
 
-            auto value = m_component->getValue();
             m_index = std::ranges::find(
-                items, value, [](asp::fs::Path const& p){ return p.view(); }
+                items, value.view(), [](asp::fs::Path const& p){ return p.view(); }
             ) - items.begin();
 
             updateLabel();

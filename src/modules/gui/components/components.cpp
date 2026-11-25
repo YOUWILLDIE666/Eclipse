@@ -254,8 +254,8 @@ namespace eclipse::gui {
         return this;
     }
 
-    asp::fs::PathView FilesystemComboComponent::getValue() const {
-        return get_value<asp::fs::PathView>(m_id, "", m_noSave);
+    asp::fs::Path FilesystemComboComponent::getValue() const {
+        return get_value<asp::fs::Path>(m_id, "", m_noSave);
     }
 
     std::vector<asp::fs::Path> const& FilesystemComboComponent::getItems() const { return m_items; }
