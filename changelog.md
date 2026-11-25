@@ -1,5 +1,18 @@
 # Eclipse Menu
 
+## v1.10.1
+**Fixes**:
+* <co>StartPos Switcher</c> is more vanilla-friendly now (+ added StartPos name)
+* Added a fix for vanilla bug caused by objects with invalid positions (by Alphalaneous)
+* <cg>Fixed</c> label events popup being misaligned on <cl>Cocos UI</c>
+* <cg>Fixed</c> <co>Discord RPC</c> module potentially leaking processes on Linux
+* <cg>Fixed</c> <co>Physics Bypass</c> not working on <cl>Intel macOS</c>
+* <cg>Fixed</c> <co>Noclip Death Limit</c> being limited to just 100 max
+* <cg>Fixed</c> <co>Level Edit</c> also enabling unrelated options
+* <cg>Fixed</c> mangled text issues with macro file picker
+* <cg>Fixed</c> "Reset Theme" button in mod settings not working
+* Various fixes related to bindings
+
 ## v1.10.0
 This update adds **<cg>Geometry Dash v2.2091</c>** support
 
