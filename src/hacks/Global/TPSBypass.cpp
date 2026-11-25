@@ -409,4 +409,30 @@ namespace eclipse::hacks::Global {
             m_gameState.m_commandIndex = oldTimestamp;
         }
     };
+
+    // made by Alphalaneous
+    // https://github.com/Alphalaneous/Tinker/blob/main/src/modules/fixes/AddToSectionCrashFix.cpp
+    // (fixes the "vector too long" crash if an object has invalid position)
+    class $modify(FixSectionCrashGJBGL, GJBaseGameLayer) {
+        void addToSection(GameObject* object) override {
+            double x = object->m_positionX;
+            double y = object->m_positionY;
+
+            auto sanitize = [](double& value) {
+                if (std::isnan(value)) {
+                    value = 0;
+                } else if (std::isinf(value)) {
+                    value = value > 0 ? std::numeric_limits<double>::max() : std::numeric_limits<double>::lowest();
+                }
+            };
+
+            sanitize(object->m_positionX);
+            sanitize(object->m_positionY);
+
+            GJBaseGameLayer::addToSection(object);
+
+            object->m_positionX = x;
+            object->m_positionY = y;
+        }
+    };
 }
