@@ -230,9 +230,9 @@ namespace eclipse::utils {
 
             // i have no idea how to do this on macOS,
             // so for now just hardcode some arbitrary value within the range of the base size :fire:
-            return GEODE_INTEL_MAC(0x980000)
-                   GEODE_ARM_MAC(0x8B0000)
-                   GEODE_IOS(0x8C0000);
+            return GEODE_INTEL_MAC(0xBE0000)
+                   GEODE_ARM_MAC(0xAD0000)
+                   GEODE_IOS(0xA30000);
 
             #elif defined(GEODE_IS_ANDROID)
 
