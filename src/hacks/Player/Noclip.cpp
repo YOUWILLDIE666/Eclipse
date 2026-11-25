@@ -32,7 +32,7 @@ namespace eclipse::hacks::Player {
                    options->addToggle("player.noclip.p1");
                    options->addToggle("player.noclip.p2");
                    options->addFloatToggle("player.noclip.acclimit", 0.01f, 100.f, "%.2f")->handleKeybinds();
-                   options->addIntToggle("player.noclip.deathlimit", 1, 100)->handleKeybinds();
+                   options->addIntToggle("player.noclip.deathlimit", 1, 1000000)->handleKeybinds();
                    options->addToggle("player.noclip.tint");
                    options->addColorComponent("player.noclip.color");
                    options->addInputFloat("player.noclip.opacity", 0.f, 100.f, "%.0f%");
