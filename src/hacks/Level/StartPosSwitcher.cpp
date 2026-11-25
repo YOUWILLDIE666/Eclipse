@@ -6,6 +6,8 @@
 #include <modules/hack/hack.hpp>
 #include <modules/keybinds/manager.hpp>
 
+#include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/UILayer.hpp>
 #include <Geode/cocos/actions/CCActionInterval.h>
@@ -15,8 +17,24 @@
 namespace eclipse::hacks::Level {
     static std::vector<StartPosObject*> startPosObjects;
     static bool levelFinishedLoading = false;
-    static int32_t currentStartPosIndex = 0;
+    static int32_t currentStartPosIndex = -1;
     static cocos2d::CCSequence* startPosSwitcherSequence = nullptr;
+
+    static void refreshStartPosObjects(PlayLayer* playLayer) {
+        startPosObjects.clear();
+
+        if (playLayer->m_startPosObjects) {
+            for (auto* object : geode::cocos::CCArrayExt<StartPosObject*>(playLayer->m_startPosObjects))
+                startPosObjects.push_back(object);
+        }
+
+        currentStartPosIndex = -1;
+        if (playLayer->m_startPosObject) {
+            auto it = std::ranges::find(startPosObjects, playLayer->m_startPosObject);
+            if (it != startPosObjects.end())
+                currentStartPosIndex = static_cast<int32_t>(std::distance(startPosObjects.begin(), it));
+        }
+    }
 
     class $hack(StartPosSwitcher) {
     public:
@@ -81,19 +99,19 @@ namespace eclipse::hacks::Level {
             auto func = [index] {
                 startPosSwitcherSequence = nullptr;
                 PlayLayer* playLayer = utils::get<PlayLayer>();
+                if (!playLayer) return;
                 playLayer->m_activatedCheckpoint = nullptr;
 
-                auto* startPos = index >= 0 ? startPosObjects[index] : nullptr;
-                playLayer->setActiveStartPosObject(startPos);
-                playLayer->m_isTestMode = index >= 0;
+                auto* startPos = index >= 0 && index < static_cast<int32_t>(startPosObjects.size())
+                    ? startPosObjects[index] : nullptr;
+                playLayer->switchToStartPosObject(startPos);
 
-                if (playLayer->m_isPracticeMode)
-                    playLayer->resetLevelFromStart();
-                else
-                    playLayer->resetLevel();
-
-                playLayer->startMusic();
-                playLayer->updateTestModeLabel();
+                auto* scene = utils::get<cocos2d::CCScene>();
+                auto* pauseLayer = scene ? scene->getChildByType<PauseLayer>(0) : nullptr;
+                if (pauseLayer && pauseLayer->m_startPositions) {
+                    pauseLayer->startPosSelected(nullptr, index + 1, startPos);
+                    pauseLayer->m_isEditorLevel = false;
+                }
             };
 
             float delay = config::get<double>("level.startpos_switcher.delay", 0.f);
@@ -145,6 +163,10 @@ namespace eclipse::hacks::Level {
             m_label = cocos2d::CCLabelBMFont::create(m_labelText.c_str(), "bigFont.fnt");
             m_label->setID("label");
 
+            m_caption = geode::Label::create("bigFont.fnt");
+            m_caption->setID("caption");
+            m_caption->setLimitLabelWidth(90.f, 0.5f);
+
             m_previous->setPosition(-65.0f, 0.0f);
             m_next->setPosition(65.0f, 0.0f);
             m_label->setPosition(0.0f, 0.0f);
@@ -154,20 +176,37 @@ namespace eclipse::hacks::Level {
             this->setPosition(winSize.width / 2.f, 30.f * scale);
             this->setAnchorPoint({0.f, 0.f});
 
+            auto node = cocos2d::CCNodeRGBA::create();
+            node->setContentSize({90.f, 50.f});
+            node->setAnchorPoint({0.5f, 0.5f});
+            node->setCascadeOpacityEnabled(true);
+            m_labelContainer = node;
+
+            node->addChild(m_label);
+            node->addChild(m_caption);
+
+            node->setLayout(
+                geode::SimpleColumnLayout::create()
+                    ->setMainAxisAlignment(geode::MainAxisAlignment::Center)
+                    ->setMainAxisScaling(geode::AxisScaling::ScaleDownGaps)
+            );
+
             this->addChild(m_previous);
             this->addChild(m_next);
-            this->addChild(m_label);
+            this->addChild(node);
 
             auto color = config::get<gui::Color>("label.startpos_switcher.color", gui::Color(1.f, 1.f, 1.f, 0.6f));
             auto buttons = config::get<bool>("label.startpos_switcher.buttons", true);
 
             this->setScale(scale);
             m_label->setColor(color.toCCColor3B());
+            m_caption->setColor(color.toCCColor3B());
             this->setOpacity(color.a * 255);
             m_previous->setVisible(buttons);
             m_next->setVisible(buttons);
 
             this->schedule(schedule_selector(StartposSwitcherNode::update), 0.f);
+            this->updateStartPosName();
 
             return true;
         }
@@ -180,8 +219,37 @@ namespace eclipse::hacks::Level {
             StartPosSwitcher::pickStartPos(m_playLayer, currentStartPosIndex + 1);
         }
 
+        void disableCaption() {
+            m_caption->setText("");
+            m_caption->setVisible(false);
+            m_labelContainer->updateLayout();
+        }
+
+        void updateStartPosName() {
+            auto sp = m_playLayer->m_startPosObject;
+            if (!sp) {
+                return this->disableCaption();
+            }
+
+            auto settings = sp->m_startSettings;
+            if (!settings) {
+                return this->disableCaption();
+            }
+
+            auto name = sp->getDisplayName();
+
+            if (!name.empty() && name != "Unnamed") {
+                m_caption->setText(fmt::format("({})", name));
+                m_caption->setVisible(true);
+                m_labelContainer->updateLayout();
+            } else {
+                this->disableCaption();
+            }
+        }
+
         void setVisibility(bool visible) {
             m_label->setVisible(visible);
+            m_caption->setVisible(visible);
             bool buttons = !visible ? false : config::get<bool>("label.startpos_switcher.buttons", true);
             m_previous->setVisible(buttons);
             m_next->setVisible(buttons);
@@ -203,7 +271,7 @@ namespace eclipse::hacks::Level {
             auto color = config::get<"label.startpos_switcher.color", gui::Color>(gui::Color(1.f, 1.f, 1.f, 0.6f));
             this->setScale(scale);
             m_label->setColor(color.toCCColor3B());
-
+            m_caption->setColor(color.toCCColor3B());
 
             constexpr float animationTime = 0.5f;
             if (m_timeSinceAction < 3.f) {
@@ -223,6 +291,7 @@ namespace eclipse::hacks::Level {
             if (label != m_labelText) {
                 m_labelText = label;
                 m_label->setCString(m_labelText.c_str());
+                this->updateStartPosName();
                 m_timeSinceAction = 0.f;
             }
         }
@@ -231,6 +300,8 @@ namespace eclipse::hacks::Level {
         CCMenuItemSpriteExtra* m_previous{};
         CCMenuItemSpriteExtra* m_next{};
         cocos2d::CCLabelBMFont* m_label{};
+        geode::Label* m_caption{};
+        cocos2d::CCNodeRGBA* m_labelContainer{};
         PlayLayer* m_playLayer{};
         std::string m_labelText;
         float m_timeSinceAction = 0.f;
@@ -245,40 +316,27 @@ namespace eclipse::hacks::Level {
         }
 
         void resetLevel() {
-            if (!config::get<"level.startpos_switcher", bool>() || !config::get<"level.startpos_switcher.reset_camera", bool>()) {
+            if (!config::get<"level.startpos_switcher", bool>()) {
                 PlayLayer::resetLevel();
                 return;
             }
 
-            for (auto* obj : startPosObjects)
-                obj->m_startSettings->m_resetCamera = true;
-
-            PlayLayer::resetLevel();
-        }
-
-        void addObject(GameObject* object) {
-            PlayLayer::addObject(object);
-
-            if (object->m_objectID == 31)
-                startPosObjects.push_back(static_cast<StartPosObject*>(object));
-        }
-
-        void createObjectsFromSetupFinished() {
-            PlayLayer::createObjectsFromSetupFinished();
-            if (startPosObjects.empty()) return;
-
-            std::ranges::sort(startPosObjects, [](GameObject* a, GameObject* b) {
-                return a->getPositionX() < b->getPositionX();
-            });
-
-            currentStartPosIndex = -1;
-            if (m_startPosObject) {
-                auto it = std::ranges::find(startPosObjects, m_startPosObject);
-                if (it != startPosObjects.end())
-                    currentStartPosIndex = static_cast<int32_t>(std::distance(startPosObjects.begin(), it));
+            if (config::get<"level.startpos_switcher.reset_camera", bool>()) {
+                for (auto* obj : startPosObjects)
+                    obj->m_startSettings->m_resetCamera = true;
             }
 
+            PlayLayer::resetLevel();
+            refreshStartPosObjects(this);
+        }
+
+        void setupHasCompleted() {
+            PlayLayer::setupHasCompleted();
+
+            refreshStartPosObjects(this);
             levelFinishedLoading = true;
+
+            if (startPosObjects.empty()) return;
 
             auto* switcher = StartposSwitcherNode::create(this);
             if (!switcher) return;
@@ -288,6 +346,24 @@ namespace eclipse::hacks::Level {
             } else { // fallback
                 m_uiLayer->addChild(switcher, 1000);
             }
+        }
+    };
+
+    class $modify(StartPosSwitcherGJBGLHook, GJBaseGameLayer) {
+        ALL_DELEGATES_AND_SAFE_PRIO("level.startpos_switcher")
+
+        cocos2d::CCArray* getStartPosObjectsForCurrentMode() {
+            auto* objects = cocos2d::CCArray::create();
+            if (m_startPosObjects)
+                objects->addObjectsFromArray(m_startPosObjects);
+            return objects;
+        }
+    };
+
+    class $modify(StartPosSwitcherPauseHook, PauseLayer) {
+        void startPosSelected(StartPosBrowser* browser, int index, StartPosObject* object) {
+            PauseLayer::startPosSelected(browser, index, object);
+            currentStartPosIndex = index - 1;
         }
     };
 }
