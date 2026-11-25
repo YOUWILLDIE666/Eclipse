@@ -29,9 +29,40 @@ namespace eclipse::hacks::Creator {
             auto level = utils::get<PlayLayer>()->m_level;
             auto levelType = level->m_levelType;
 
-            level->m_levelType = GJLevelType::Editor;
             PauseLayer::customSetup();
-            level->m_levelType = levelType;
+
+            if (level->m_levelType != GJLevelType::Editor) {
+                static auto hasNodeIDs = geode::Loader::get()->getLoadedMod("geode.node-ids");
+
+                auto spr = cocos2d::CCSprite::createWithSpriteFrameName("GJ_editBtn_001.png");
+                spr->setScale(0.788f);
+
+                auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(PauseLayer::onTryEdit));
+
+                btn->setID("edit-button");
+
+                if (hasNodeIDs) {
+                    if (auto menu = m_mainLayer->getChildByID("center-button-menu")) {
+                        menu->insertBefore(btn, menu->getChildByType());
+                        menu->updateLayout();
+                    }
+                } else {
+                    if (auto menu = m_mainLayer->getChildByType<cocos2d::CCMenu>(0)) {
+                        auto arr = cocos2d::CCArray::create();
+                        arr->addObject(btn);
+
+                        for (auto child : menu->getChildrenExt()) {
+                            // yes.
+                            if (child->getTag() == -1 && child->getContentWidth() > 50.f) {
+                                arr->addObject(child);
+                            }
+                        }
+
+                        menu->addChild(btn);
+                        GameToolbox::alignItemsHorisontally(arr, 10.f, {}, false);
+                    }
+                }
+            }
         }
 
         void onTryEdit(cocos2d::CCObject* sender) {
