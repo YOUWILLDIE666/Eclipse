@@ -848,6 +848,7 @@ namespace eclipse::gui::cocos {
 
         auto scrollLayer = ScrollLayer::create({ 385.f, 200.f });
         scrollLayer->setID("events-scroll"_spr);
+        scrollLayer->setAnchorPoint({ 0.f, 0.f });
         layer->addChildAtPosition(scrollLayer, geode::Anchor::Center, { -385.f / 2, -200.f / 2 });
 
         auto settings = m_component->getSettings();
