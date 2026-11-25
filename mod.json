@@ -53,11 +53,12 @@
 			"type": "bool",
 			"default": false
 		},
-		"reset-theme": {
-			"type": "custom:custom-btn",
-			"name": "Reset theme?",
-			"description": "Reset the theme to the default one.",
-			"default": "Reset"
+		"buttons": {
+			"type": "button",
+			"buttons": {
+				"reset-theme": "Reset theme"
+			},
+			"description": "Reset the theme to the default one."
 		},
 		"menu-keybind": {
 			"type": "custom:keybind",
