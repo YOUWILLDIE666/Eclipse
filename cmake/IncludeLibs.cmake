@@ -24,7 +24,7 @@ if (NOT ANDROID AND NOT IOS)
     CPMAddPackage(
         NAME discord-presence
         GIT_REPOSITORY "https://git.eclipse.menu/EclipseMenu/discord-presence.git"
-        GIT_TAG "3b50b08"
+        GIT_TAG "0d7d32e"
     )
 endif()
 
