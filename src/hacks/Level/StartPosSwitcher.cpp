@@ -361,9 +361,9 @@ namespace eclipse::hacks::Level {
     };
 
     class $modify(StartPosSwitcherPauseHook, PauseLayer) {
-        void startPosSelected(StartPosBrowser* browser, int index, StartPosObject* object) {
-            PauseLayer::startPosSelected(browser, index, object);
-            currentStartPosIndex = index - 1;
+        void onChangeStartpos(cocos2d::CCObject* sender) {
+            PauseLayer::onChangeStartpos(sender);
+            currentStartPosIndex = m_startPosIndex - 1;
         }
     };
 }
