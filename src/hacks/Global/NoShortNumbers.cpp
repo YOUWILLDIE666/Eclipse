@@ -23,7 +23,7 @@ namespace eclipse::hacks::Global {
     class $modify(NoShortNumbersGTHook, GameToolbox) {
         ALL_DELEGATES_AND_SAFE_PRIO("global.noshortnumbers")
 
-        static std::string intToShortString(int value) {
+        static std::string intToShortString(int value, bool decimal) {
             bool thousands = config::get<bool>("global.noshortnumbers.thousands", false);
             std::string str = thousands
                                  ? fmt::format("{}", fmt::group_digits(value))
