@@ -132,9 +132,24 @@ namespace eclipse::hacks::Level {
             auto playerColorInnerFill = gui::Color(playerColorInner, fillAlphaToggle ? fillAlpha : 0.f);
             auto playerColorRotatedFill = gui::Color(playerColorRotated, fillAlphaToggle ? fillAlpha : 0.f);
 
+            static bool bismuthEnabled = [] {
+                auto mod = geode::Loader::get()->getLoadedMod("iliashdz.bismuth");
+                if (mod) {
+                    geode::listenForSettingChanges<bool>(
+                        "enabled",
+                        [](bool value) { bismuthEnabled = value; },
+                        mod
+                    );
+                }
+                return mod && mod->getSettingValue<bool>("enabled");
+            }();
+
             auto const visitObject = [&](GameObject* obj) {
                 // skip objects that don't have a hitbox or are not activated
-                if (obj->m_objectType == GameObjectType::Decoration || !obj->m_isActivated || obj->m_isGroupDisabled)
+                if (obj->m_objectType == GameObjectType::Decoration || obj->m_isGroupDisabled)
+                    return;
+
+                if (!bismuthEnabled && !obj->m_isActivated)
                     return;
 
                 switch (obj->m_objectType) {
@@ -223,7 +238,7 @@ namespace eclipse::hacks::Level {
                     }
                     case GameObjectType::AnimatedHazard:
                     case GameObjectType::Hazard: {
-                        if (!obj->m_isActivated || obj == m_anticheatSpike) break;
+                        if (obj == m_anticheatSpike) break;
                         if (auto radius = getObjectRadius(obj); radius > 0) {
                             drawNode->drawCircle(
                                 obj->getPosition(), radius,
