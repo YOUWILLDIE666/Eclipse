@@ -268,6 +268,9 @@ namespace eclipse::hacks::Bot {
 
             static Mod* cbfMod = Loader::get()->getLoadedMod("syzzi.click_between_frames");
             if (cbfMod) cbfMod->setSettingValue<bool>("soft-toggle", true);
+
+            static Mod* superbMod = Loader::get()->getLoadedMod("chizz.superb-input-precision");
+            if (superbMod) superbMod->setSettingValue<bool>("mod-enabled", false);
         }
 
         void init() override {
@@ -419,7 +422,7 @@ namespace eclipse::hacks::Bot {
 
         static void onModify(auto& self) {
             SAFE_HOOKS(GJBaseGameLayer, "processQueuedButtons");
-            
+
             int value = config::get("bot.state", 0);
             geode::Hook* hookPtr = nullptr;
             auto it = self.m_hooks.find("GJBaseGameLayer::update");
