@@ -461,15 +461,28 @@ namespace eclipse::hacks::Bot {
             bool swapControls = GameManager::get()->getGameVariable(GameVar::Flip2PlayerControls);
             player2 = swapControls ? !player2 : player2;
 
+            auto triggerEvent = [this, button, down](bool secondPlayer) {
+                GJGameEvent event = GJGameEvent::None;
+                switch (button) {
+                    case PlayerButton::Jump: event = down ? GJGameEvent::JumpPush : GJGameEvent::JumpRelease; break;
+                    case PlayerButton::Left: event = down ? GJGameEvent::LeftPush : GJGameEvent::LeftRelease; break;
+                    case PlayerButton::Right: event = down ? GJGameEvent::RightPush : GJGameEvent::RightRelease; break;
+                    default: return;
+                }
+                this->gameEventTriggered(event, 0, secondPlayer ? 2 : 1);
+            };
+
             // in two player mode, only one player should be controlled
             if (m_levelSettings->m_twoPlayerMode) {
                 PlayerObject* player = player2 ? m_player2 : m_player1;
-                (player->*performButton)(button);
+                if ((player->*performButton)(button))
+                    triggerEvent(player2);
             } else {
                 // otherwise, click both players (if dual mode is enabled)
-                (m_player1->*performButton)(button);
-                if (m_gameState.m_isDualMode)
-                    (m_player2->*performButton)(button);
+                if ((m_player1->*performButton)(button))
+                    triggerEvent(false);
+                if (m_gameState.m_isDualMode && (m_player2->*performButton)(button))
+                    triggerEvent(true);
             }
 
             // register the click for touch triggers
