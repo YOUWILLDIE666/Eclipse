@@ -10,6 +10,7 @@
 
 #include <Geode/modify/EditLevelLayer.hpp>
 #include <Geode/modify/EndLevelLayer.hpp>
+#include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/LevelInfoLayer.hpp>
 #include <Geode/modify/LevelPage.hpp>
 #include <Geode/modify/PlayerObject.hpp>
@@ -27,11 +28,12 @@ namespace eclipse::hacks::Global {
     };
 
     // Contains the state of activated hacks in an attempt
-    std::map<std::string_view, bool> s_attemptCheats;
+    static std::map<std::string_view, bool> s_attemptCheats;
     std::map<std::string_view, bool> const& getAttemptCheats() { return s_attemptCheats; }
 
     // Whether the last attempt had tripped any cheats
-    bool s_trippedLastAttempt = false;
+    static bool s_trippedLastAttempt = false;
+    static bool s_checkedLastAttempt = false;
 
     class $hack(AutoSafeMode) {
         static bool hasCheats() {
@@ -187,6 +189,7 @@ namespace eclipse::hacks::Global {
                 this->m_level->m_attempts = this->m_level->m_attempts - 1;
 
             s_trippedLastAttempt = false;
+            s_checkedLastAttempt = false;
             s_attemptCheats.clear();
             PlayLayer::resetLevel();
         }
@@ -251,14 +254,23 @@ namespace eclipse::hacks::Global {
         void customSetup() override {
             EndLevelLayer::customSetup();
 
-            if (s_attemptCheats.contains("Bot")) {
+            bool vertical = s_checkedLastAttempt;
+            bool horizontal = s_attemptCheats.contains("Bot");
+
+            if (horizontal || vertical) {
                 CCNode* chainlt = m_mainLayer->getChildByID("chain-left");
                 if (!chainlt) chainlt = m_mainLayer->getChildByType<cocos2d::CCSprite*>(0);
-                if (chainlt) chainlt->setPositionX(chainlt->getPositionX() - 10.f);
+                if (chainlt) {
+                    if (horizontal) chainlt->setPositionX(chainlt->getPositionX() - 10.f);
+                    if (vertical) chainlt->setPositionY(chainlt->getPositionY() + 5.f);
+                }
 
                 CCNode* chainrt = m_mainLayer->getChildByID("chain-right");
                 if (!chainrt) chainrt = m_mainLayer->getChildByType<cocos2d::CCSprite*>(1);
-                if (chainrt) chainrt->setPositionX(chainrt->getPositionX() + 10.f);
+                if (chainrt) {
+                    if (horizontal) chainrt->setPositionX(chainrt->getPositionX() + 10.f);
+                    if (vertical) chainrt->setPositionY(chainrt->getPositionY() + 5.f);
+                }
             }
 
             if (!config::get<bool>("labels.cheat-indicator.endscreen", true))
@@ -327,7 +339,7 @@ namespace eclipse::hacks::Global {
         if (popup->m_scrollingLayer) {
             popup->m_scrollingLayer->m_contentLayer->setPositionY(0.f);
         }
-	    popup->show();
+        popup->show();
 
         return true;
     }
@@ -401,4 +413,49 @@ namespace eclipse::hacks::Global {
     DEFINE_WARN_HOOK(CheatsEnabledWarnLPHook, LevelPage, && m_level->m_levelID >= 0);
     DEFINE_WARN_HOOK(CheatsEnabledWarnELLHook, EditLevelLayer);
     DEFINE_WARN_HOOK(CheatsEnabledWarnLILHook, LevelInfoLayer);
+
+    class $modify(CheckerGJBGLHook, GJBaseGameLayer) {
+        static void onModify(auto& self) {
+            (void) self.setHookPriority("GJBaseGameLayer::processCommands", INT_MIN);
+            (void) self.setHookPriority("GJBaseGameLayer::handleButton", INT_MAX - 1);
+        }
+
+        struct Fields {
+            size_t m_lastMismatch = 0;
+            size_t m_processed = 0;
+            bool m_processing = false;
+        };
+
+        bool isPaused() {
+            if (m_isEditor) return false;
+            return reinterpret_cast<PlayLayer*>(this)->m_isPaused;
+        }
+
+        void processCommands(float dt, bool isHalfTick, bool isLastTick) {
+            auto& btns = m_queuedButtons;
+            auto expected = btns.size();
+
+            auto fields = m_fields.self();
+            fields->m_processed = 0;
+
+            fields->m_processing = true;
+            GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
+            fields->m_processing = false;
+
+            if (!this->isPaused() && !m_player1->m_isDead && !m_player2->m_isDead && fields->m_processed != expected) {
+                fields->m_lastMismatch = m_gameState.m_currentProgress;
+            }
+        }
+
+        void handleButton(bool down, int button, bool isPlayer1) {
+            auto* fields = m_fields.self();
+
+            if (!this->isPaused() && !fields->m_processing) {
+                s_checkedLastAttempt = m_gameState.m_currentProgress - fields->m_lastMismatch > 0;
+            }
+
+            GJBaseGameLayer::handleButton(down, button, isPlayer1);
+            fields->m_processed++;
+        }
+    };
 }
