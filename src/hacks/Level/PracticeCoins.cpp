@@ -46,11 +46,12 @@ namespace eclipse::hacks::Level {
                     continue;
 
                 // reconstruction of the original code
-                effectSprite->EffectGameObject::triggerObject(this, player->m_uniqueID, nullptr); // not sure if needed
-                GJBaseGameLayer::destroyObject(effectSprite); // plays the coin collect animation
-                // if (!GJBaseGameLayer::hasUniqueCoin(effectSprite))
-                //     GJBaseGameLayer::pickupItem(effectSprite); // not required, because the coin is not saved anyway
+                effectSprite->EffectGameObject::triggerObject(this, player->m_uniqueID, nullptr);
+                GJBaseGameLayer::logPickupItem(effectSprite);
+                if (!GJBaseGameLayer::hasUniqueCoin(effectSprite))
+                    GJBaseGameLayer::pickupItem(effectSprite);
                 GJBaseGameLayer::gameEventTriggered(GJGameEvent::UserCoin, 0, 0); // event triggers
+                GJBaseGameLayer::destroyObject(effectSprite); // plays the coin collect animation
             }
 
             GJBaseGameLayer::collisionCheckObjects(player, sectionObjects, objectCount, dt);
