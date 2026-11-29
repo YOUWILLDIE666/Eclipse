@@ -258,12 +258,9 @@ namespace eclipse::hacks::Player {
             );
         }
 
-        bool init(GJGameLevel* level, bool dontCreateObjects) {
-            if (!PlayLayer::init(level, dontCreateObjects)) return false;
-
+        void setupHasCompleted() {
+            PlayLayer::setupHasCompleted();
             s_simulation.init();
-
-            return true;
         }
 
         void destroyPlayer(PlayerObject* player, GameObject* gameObject) override {
