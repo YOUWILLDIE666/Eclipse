@@ -66,6 +66,8 @@ namespace eclipse::keybinds {
 
     static constexpr int KEY_COUNT = static_cast<int>(Keys::LastKey);
 
+    Keys convertCocosKey(cocos2d::enumKeyCodes key);
+
     struct KeybindProps {
         Keys key;
         geode::KeyboardModifier mods;

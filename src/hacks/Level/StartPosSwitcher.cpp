@@ -20,6 +20,43 @@ namespace eclipse::hacks::Level {
     static int32_t currentStartPosIndex = -1;
     static cocos2d::CCSequence* startPosSwitcherSequence = nullptr;
 
+    struct ChordCombo {
+        keybinds::Keys key;
+        geode::KeyboardModifier mods;
+    };
+
+    static ChordCombo decodeChord(int chord) {
+        bool ctrl = (chord & 0x10000) != 0;
+        bool alt = (chord & 0x20000) != 0;
+        bool shift = (chord & 0x40000) != 0;
+
+        geode::KeyboardModifier mods;
+        if (ctrl) mods |= geode::KeyboardModifier::Control;
+        if (alt) mods |= geode::KeyboardModifier::Alt;
+        if (shift) mods |= geode::KeyboardModifier::Shift;
+
+        return {
+            keybinds::convertCocosKey(static_cast<cocos2d::enumKeyCodes>(chord & 0xFFFF)),
+            mods
+        };
+    }
+
+    static bool isVanillaKeybind(keybinds::KeybindProps props) {
+        auto* manager = GJKeybindManager::sharedState();
+        if (!manager) return false;
+
+        for (auto action : {10016, 10017, 10018}) {
+            for (auto chord : manager->chordsForAction(action)) {
+                if (GJKeybindManager::isControllerChord(chord)) continue;
+                auto decoded = decodeChord(chord);
+                if (decoded.key == props.key && decoded.mods == props.mods)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     static void refreshStartPosObjects(PlayLayer* playLayer) {
         startPosObjects.clear();
 
@@ -75,6 +112,7 @@ namespace eclipse::hacks::Level {
                 auto* playLayer = utils::get<PlayLayer>();
                 if (!playLayer) return;
                 if (!config::get<bool>("level.startpos_switcher", false)) return;
+                if (isVanillaKeybind(evt.props)) return;
                 pickStartPos(playLayer, currentStartPosIndex - 1);
             });
             manager->addListener("level.startpos_switcher.next", [](auto evt) {
@@ -82,6 +120,7 @@ namespace eclipse::hacks::Level {
                 auto* playLayer = utils::get<PlayLayer>();
                 if (!playLayer) return;
                 if (!config::get<bool>("level.startpos_switcher", false)) return;
+                if (isVanillaKeybind(evt.props)) return;
                 pickStartPos(playLayer, currentStartPosIndex + 1);
             });
         }
@@ -360,8 +399,23 @@ namespace eclipse::hacks::Level {
         }
     };
 
+    class $modify(StartPosSwitcherUILayerHook, UILayer) {
+        ALL_DELEGATES_AND_SAFE_PRIO("level.startpos_switcher")
+
+        bool handleAction(int action, bool down, double timestamp) override {
+            bool result = UILayer::handleAction(action, down, timestamp);
+
+            if (down && action >= 10016 && action <= 10018) {
+                if (auto* playLayer = utils::get<PlayLayer>())
+                    refreshStartPosObjects(playLayer);
+            }
+
+            return result;
+        }
+    };
+
     class $modify(StartPosSwitcherPauseHook, PauseLayer) {
-        void onChangeStartpos(cocos2d::CCObject* sender) {
+        void onChangeStartpos(CCObject* sender) {
             PauseLayer::onChangeStartpos(sender);
             currentStartPosIndex = m_startPosIndex - 1;
         }

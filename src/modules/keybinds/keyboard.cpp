@@ -9,7 +9,7 @@
 using namespace geode::prelude;
 
 namespace eclipse::keybinds {
-    static Keys convertCocosKey(enumKeyCodes key) {
+    Keys convertCocosKey(enumKeyCodes key) {
         switch (key) {
             case KEY_A: return Keys::A;
             case KEY_B: return Keys::B;
