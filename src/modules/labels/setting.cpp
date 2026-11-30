@@ -31,7 +31,7 @@ namespace eclipse::labels {
             } break;
             case LabelEvent::Type::OnButtonHold: {
                 if (auto gjbgl = utils::get<GJBaseGameLayer>())
-                    shouldProcess = gjbgl->m_player1->m_jumpBuffered;
+                    shouldProcess = utils::isPlayerPressed(gjbgl->m_player1, PlayerButton::Jump);
             } break;
             case LabelEvent::Type::OnNoclipDeath: {
                 shouldProcess = config::getTemp<bool>("noclipDying", false);

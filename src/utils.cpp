@@ -86,6 +86,12 @@ namespace eclipse::utils {
         return std::clamp(percent, 0.0, 100.0);
     }
 
+    bool isPlayerPressed(PlayerObject* player, PlayerButton btn) {
+        auto& holding = player->m_holdingButtons;
+        auto jumpIt = holding.find(static_cast<int>(btn));
+        return jumpIt != holding.end() && jumpIt->second;
+    }
+
     void updateCursorState(bool visible) {
         bool canShowInLevel = true;
         if (auto* playLayer = utils::get<PlayLayer>()) {

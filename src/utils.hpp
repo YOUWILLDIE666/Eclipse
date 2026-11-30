@@ -95,6 +95,8 @@ namespace eclipse::utils {
     /// @return Actual progress of the level.
     double getActualProgress(class GJBaseGameLayer* game);
 
+    bool isPlayerPressed(PlayerObject* player, PlayerButton btn);
+
     /// @brief Make the cursor visible/hidden under certain conditions
     void updateCursorState(bool visible);
 

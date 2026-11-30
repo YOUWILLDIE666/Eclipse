@@ -577,7 +577,10 @@ namespace eclipse::labels {
         if (!player) {
             // Reset all player variables
             constexpr std::array keys = {
-                "playerX", "playerY", "player2X", "player2Y", "playerXVelocity", "playerYVelocity", "player2XVelocity", "player2YVelocity"
+                "playerX", "playerY", "player2X", "player2Y",
+                "playerXVelocity", "playerYVelocity", "player2XVelocity", "player2YVelocity",
+                "isHolding", "isHoldingLeft", "isHoldingRight",
+                "isPlayer2Holding", "isPlayer2HoldingLeft", "isPlayer2HoldingRight"
             };
             for (auto const& key : keys) {
                 removeVariable(key);
@@ -605,6 +608,10 @@ namespace eclipse::labels {
         }
 
         m_variables[isPlayer2 ? "player2YVelocity" : "playerYVelocity"] = velY;
+
+        m_variables[isPlayer2 ? "isPlayer2Holding" : "isHolding"] = utils::isPlayerPressed(player, PlayerButton::Jump);
+        m_variables[isPlayer2 ? "isPlayer2HoldingLeft" : "isHoldingLeft"] = utils::isPlayerPressed(player, PlayerButton::Left);
+        m_variables[isPlayer2 ? "isPlayer2HoldingRight" : "isHoldingRight"] = utils::isPlayerPressed(player, PlayerButton::Right);
 
         if (!isPlayer2) {
             auto gamemode = utils::getGameMode(player);
