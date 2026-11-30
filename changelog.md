@@ -1,5 +1,18 @@
 # Eclipse Menu
 
+## v1.10.2
+**Fixes**:
+* <cg>Fixed</c> <co>No Short Numbers</c> not working
+* <cg>Fixed</c> a crash on ARM devices when using the vanilla StartPos switcher
+* <cg>Fixed</c> mod incompatibility caused by <co>Show Trajectory</c>
+* <cg>Fixed</c> <co>Replay Bot</c> not activating **Event** trigger
+* <cg>Fixed</c> <co>Show Hitboxes</c> compatibility issue with <cl>Bismuth</c>
+* <cg>Fixed</c> <co>StartPos Switcher</c> keybinds not getting suppressed by vanilla ones
+* <cg>Fixed</c> <co>Menu Gameplay</c> not working with mouse/touch input
+* <co>Replay Bot</c> now automatically disables <cl>Superb Input Precision</c> when needed
+* <cl>CPS Label</c> color changes now work in all gamemodes (also added `isHolding`, `isHoldingLeft`, `isHoldingRight`, `isPlayer2Holding`, `isPlayer2HoldingLeft`, `isPlayer2HoldingRight` variables)
+* <cg>Re-enabled</c> <cy>Globed</c> label variables
+
 ## v1.10.1
 **Fixes**:
 * <co>StartPos Switcher</c> is more vanilla-friendly now (+ added StartPos name)
