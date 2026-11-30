@@ -16,7 +16,7 @@
 
 #include <rift/config.hpp>
 
-// #include <dankmeme.globed2/include/globed/soft-link/Wrappers.hpp>
+#include <dankmeme.globed2/soft-link/Wrappers.hpp>
 
 namespace eclipse::labels {
     static std::vector<EffectGameObject*> s_coins;
@@ -717,10 +717,10 @@ namespace eclipse::labels {
 
         if (enabled) {
             // net
-            // globed[std::string("isConnected")] = globed::api::net::isConnected();
-            // globed[std::string("ping")] = (int64_t)globed::api::net::getGamePingMs();
-            // globed[std::string("centralPing")] = (int64_t)globed::api::net::getCentralPingMs();
-            // globed[std::string("tps")] = (int64_t)globed::api::net::getGameTickrate();
+            globed[std::string("isConnected")] = globed::api::net::isConnected();
+            globed[std::string("ping")] = (int64_t)globed::api::net::getGamePingMs();
+            globed[std::string("centralPing")] = (int64_t)globed::api::net::getCentralPingMs();
+            globed[std::string("tps")] = (int64_t)globed::api::net::getGameTickrate();
 
             // suggestion for daniel meme to add:
             // serverName
@@ -729,7 +729,7 @@ namespace eclipse::labels {
             // other room things
 
             // globed[std::string("playersOnline")] = (int64_t)globed::api::player::playersOnline();
-            // globed[std::string("playersOnLevel")] = (int64_t)globed::api::game::getPlayerCount();
+            globed[std::string("playersOnLevel")] = (int64_t)globed::api::game::getPlayerCount();
         }
     }
 
