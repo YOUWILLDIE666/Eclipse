@@ -21,6 +21,10 @@ namespace eclipse::hacks::Bypass {
     class $modify(MenuGameplayMGLHook, MenuGameLayer) {
         ALL_DELEGATES_AND_SAFE_PRIO("bypass.menugameplay")
 
+        struct Fields {
+            std::vector<geode::WeakRef<cocos2d::CCTouch>> m_touches;
+        };
+
         void tryJump(float) { /* Disable auto-play */ }
 
         void update(float dt) override {
@@ -28,8 +32,7 @@ namespace eclipse::hacks::Bypass {
             if (m_playerObject && !m_playerObject->m_isSpider) {
                 for (auto key : {
                     keybinds::Keys::Up,
-                    keybinds::Keys::W,
-                    keybinds::Keys::MouseLeft
+                    keybinds::Keys::W
                 }) {
                     if (keybinds::isKeyPressed(key)) {
                         m_playerObject->pushButton(PlayerButton::Jump);
@@ -37,9 +40,22 @@ namespace eclipse::hacks::Bypass {
                         m_playerObject->releaseButton(PlayerButton::Jump);
                     }
                 }
+
+                auto removed = std::erase_if(m_fields->m_touches, [](auto const& t) { return !t.valid(); });
+                if (removed > 0) {
+                    m_playerObject->releaseButton(PlayerButton::Jump);
+                }
             }
 
             MenuGameLayer::update(dt);
+        }
+
+        bool ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) override {
+            if (m_playerObject && !m_playerObject->m_isSpider) {
+                m_playerObject->pushButton(PlayerButton::Jump);
+                m_fields->m_touches.push_back(touch);
+            }
+            return MenuGameLayer::ccTouchBegan(touch, event);
         }
     };
 }
