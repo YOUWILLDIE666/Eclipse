@@ -29,11 +29,9 @@ namespace eclipse::hacks::Labels {
             return;
         }
 
-        bool isCheating = config::getTemp<"hasCheats">(false);
-        bool hasTripped = config::getTemp<"trippedSafeMode">(false);
         bool showOnlyCheating = config::get<"labels.cheat-indicator.only-cheating">(false);
 
-        if (showOnlyCheating && !(isCheating || hasTripped)) {
+        if (showOnlyCheating) {
             label->setVisible(false);
             return;
         }
@@ -44,10 +42,7 @@ namespace eclipse::hacks::Labels {
             static_cast<GLubyte>(config::get<"labels.cheat-indicator.opacity", double>(0.35f) * 255)
         );
 
-        // Cheating - Red, Tripped - Orange, Normal - Green
-        auto color = isCheating ? gui::Colors::RED : hasTripped
-                                ? gui::Color{0.72f, 0.37f, 0.f}
-                                : gui::Colors::GREEN;
+        auto color = isCheating gui::Colors::GREEN;
         label->setColor(color.toCCColor3B());
     }
 
